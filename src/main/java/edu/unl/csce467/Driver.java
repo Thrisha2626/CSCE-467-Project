@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.stream.Collectors;
 
 // NOTE: package names below match SootUp 2.x/3.x as best we know. If the
 // compiler reports "package does not exist", look up the class in your IDE
@@ -28,7 +29,8 @@ import sootup.java.core.views.JavaView;
  *   Driver <entryClass> <outDir> <name=classDir> [<name=classDir> ...]
  *
  * For every name=classDir pair it writes <outDir>/<name>.txt (one reachable
- * method signature per line, sorted) and appends a row to <outDir>/timings.csv.
+ * method signature per line, sorted), <outDir>/<name>.dot (Graphviz call graph),
+ * and a row in <outDir>/timings.csv.
  *
  * Optional: set the environment variable EXTRA_CP to a path-separator-separated
  * list of jars/directories (e.g. library dependencies) to add to every analysis.
@@ -58,7 +60,7 @@ public class Driver {
 
         // Warm-up (untimed) so JIT/class-loading cost is not charged to the first graph.
         String firstDir = args[2].substring(args[2].indexOf('=') + 1);
-        reach(entryClass, firstDir, extra);
+        buildCallGraph(entryClass, firstDir, extra);
 
         StringBuilder timings = new StringBuilder("name,millis,methods\n");
         for (int i = 2; i < args.length; i++) {
@@ -67,10 +69,18 @@ public class Driver {
             String dir = args[i].substring(eq + 1);
 
             long start = System.nanoTime();
-            Set<String> methods = reach(entryClass, dir, extra);
+            CallGraph cg = buildCallGraph(entryClass, dir, extra);
             long millis = (System.nanoTime() - start) / 1_000_000;
 
+            Set<String> methods = new TreeSet<>();
+            for (MethodSignature s : cg.getMethodSignatures()) {
+                methods.add(s.toString());
+            }
             Files.write(outDir.resolve(name + ".txt"), methods);
+            // Graphviz DOT export (not included in the timing above)
+            Files.writeString(outDir.resolve(name + ".dot"),
+                    cg.exportAsDot().collect(Collectors.joining("\n")));
+
             timings.append(name).append(',').append(millis).append(',')
                    .append(methods.size()).append('\n');
             System.out.println(name + ": " + methods.size() + " methods, " + millis + " ms");
@@ -78,8 +88,8 @@ public class Driver {
         Files.writeString(outDir.resolve("timings.csv"), timings.toString());
     }
 
-    /** Builds a fresh view and a CHA call graph, returns reachable method signatures. */
-    static Set<String> reach(String entryClass, String classDir, List<String> extra) {
+    /** Builds a fresh view and a CHA call graph from the entry method. */
+    static CallGraph buildCallGraph(String entryClass, String classDir, List<String> extra) {
         List<AnalysisInputLocation> locations = new ArrayList<>();
         locations.add(new JavaClassPathAnalysisInputLocation(classDir));
         for (String e : extra) {
@@ -95,12 +105,6 @@ public class Driver {
                 entryClass, "main", "void", List.of("java.lang.String[]"));
 
         CallGraphAlgorithm cha = new ClassHierarchyAnalysisAlgorithm(view);
-        CallGraph cg = cha.initialize(List.of(entry));
-
-        Set<String> result = new TreeSet<>();
-        for (MethodSignature s : cg.getMethodSignatures()) {
-            result.add(s.toString());
-        }
-        return result;
+        return cha.initialize(List.of(entry));
     }
 }

@@ -93,6 +93,8 @@ def main():
     ap.add_argument("--classpath", default="", help="extra jars for javac and SootUp (':'-separated)")
     ap.add_argument("--mode", choices=["all", "pairs"], default=None,
                     help="all = all 2^n configs (ground truth), pairs = 1+n+C(n,2) only")
+    ap.add_argument("--render", action="store_true",
+                    help="render each .dot to .png with Graphviz 'dot' (needs Graphviz installed)")
     ap.add_argument("--skip-build", action="store_true", help="reuse existing variants")
     a = ap.parse_args()
 
@@ -127,6 +129,15 @@ def main():
                        cwd=ROOT, env=env)
     if r.returncode != 0:
         raise SystemExit("Driver failed (see output above).")
+
+    if a.render:
+        dot = shutil.which("dot")
+        if not dot:
+            print("Graphviz 'dot' not found on PATH; skipping rendering.")
+        else:
+            for f in sorted(out.glob("*.dot")):
+                subprocess.run([dot, "-Tpng", str(f), "-o", str(f.with_suffix(".png"))])
+            print("Rendered PNGs to %s" % out)
 
     # 3. Analysis
     M = {}

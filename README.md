@@ -12,6 +12,7 @@ variant of the program per option configuration and compares the graphs.
 - `pom.xml` - SootUp 3.0.1 dependencies and the exec plugin
 - `src/main/java/edu/unl/csce467/Driver.java` - builds a CHA call graph per variant with SootUp
 - `scripts/run_experiment.py` - builds variants, runs the driver, computes J_ij and comparisons
+- Output per graph: `.txt` (reachable methods), `.dot` (Graphviz call graph); add `--render` to also make `.png` files (install Graphviz first)
 - `example/` - the caching/logging example from Section II of the report
 
 ## Step 1: check that the project builds
