@@ -1,0 +1,27 @@
+<dependencies>
+    <!-- Core SootUp framework -->
+    <dependency>
+        <groupId>org.soot-oss</groupId>
+        <artifactId>sootup.core</artifactId>
+        <version>3.0.1</version>
+    </dependency>
+
+    <!-- Required for analyzing Java bytecode (.class / .jar) -->
+    <dependency>
+        <groupId>org.soot-oss</groupId>
+        <artifactId>sootup.java.core</artifactId>
+        <version>3.0.1</version>
+    </dependency>
+    <dependency>
+        <groupId>org.soot-oss</groupId>
+        <artifactId>sootup.java.bytecode</artifactId>
+        <version>3.0.1</version>
+    </dependency>
+
+    <!-- Optional: Add if you need call graphs or Jimple parsing -->
+    <dependency>
+        <groupId>org.soot-oss</groupId>
+        <artifactId>sootup.callgraph</artifactId>
+        <version>3.0.1</version>
+    </dependency>
+</dependencies>
