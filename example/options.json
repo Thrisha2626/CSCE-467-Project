@@ -1,0 +1,4 @@
+[
+  {"name": "caching", "file": "Application.java", "field": "caching"},
+  {"name": "logging", "file": "Application.java", "field": "logging"}
+]

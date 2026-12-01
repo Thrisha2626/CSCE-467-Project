@@ -1,4 +1,3 @@
-
 <?xml version="1.0" encoding="UTF-8"?>
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
@@ -15,32 +14,56 @@
         <maven.compiler.source>17</maven.compiler.source>
         <maven.compiler.target>17</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <sootup.version>3.0.1</sootup.version>
     </properties>
 
     <dependencies>
-
         <!-- Core SootUp framework -->
         <dependency>
             <groupId>org.soot-oss</groupId>
             <artifactId>sootup.core</artifactId>
-            <version>3.0.1</version>
+            <version>${sootup.version}</version>
         </dependency>
 
         <!-- Java language support -->
         <dependency>
             <groupId>org.soot-oss</groupId>
             <artifactId>sootup.java.core</artifactId>
-            <version>3.0.1</version>
+            <version>${sootup.version}</version>
         </dependency>
 
-        <!-- Java bytecode analysis -->
+        <!-- Java bytecode frontend -->
         <dependency>
             <groupId>org.soot-oss</groupId>
             <artifactId>sootup.java.bytecode.frontend</artifactId>
-            <version>3.0.1</version>
+            <version>${sootup.version}</version>
         </dependency>
 
+        <!-- Call graph construction (CHA, RTA) -->
+        <dependency>
+            <groupId>org.soot-oss</groupId>
+            <artifactId>sootup.callgraph</artifactId>
+            <version>${sootup.version}</version>
+        </dependency>
+
+        <!-- Body interceptors (constant folding, dead code removal) -->
+        <dependency>
+            <groupId>org.soot-oss</groupId>
+            <artifactId>sootup.interceptors</artifactId>
+            <version>${sootup.version}</version>
+        </dependency>
     </dependencies>
 
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <version>3.1.0</version>
+                <configuration>
+                    <mainClass>edu.unl.csce467.Driver</mainClass>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
 </project>
-
